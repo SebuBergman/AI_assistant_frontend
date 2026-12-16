@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Claude Code: personal settings and non-shareable skills
+.claude/settings.local.json
+.claude/skills/brand-guidelines/
