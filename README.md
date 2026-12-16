@@ -26,7 +26,6 @@ Users can:
 - **Axios**
 - **ioredis**
 - **pg**
-- **react-router-dom**
 - **react-markdown**
 - **streamdown**
 - **uuid**
@@ -50,13 +49,19 @@ npm run dev
 Open your browser at:  
 👉 **http://localhost:3000**
 
+### 3. Lint & typecheck
+```bash
+npm run lint
+npx tsc --noEmit
+```
+
 ---
 
 ## 🔧 Editing
 You can begin editing the UI by modifying:
 
 ```
-app/page.tsx
+src/app/page.tsx
 ```
 
 The page auto-reloads when files are saved.
@@ -84,8 +89,12 @@ REDIS_HOST=<public-endpoint (without the :port-number on the end)>
 REDIS_PORT=<redis-port>
 REDIS_PASSWORD=<redis-user-password>
 
-# Python Backend
-PY_BACKEND_URL=<backend-url>
+# Python backend
+PY_BACKEND_URL=<backend-url>               # server-side route handlers
+NEXT_PUBLIC_PY_BACKEND_URL=<backend-url>   # client-side RAG calls
+
+# Single-user id that chats are stored under
+NEXT_PUBLIC_USER_ID=<any-stable-id>
 ```
 
 ---
