@@ -11,7 +11,7 @@ import {
   Close as CloseIcon,
   FlashOn,
 } from '@mui/icons-material';
-import { useColorScheme, useTheme } from '@mui/material/styles';
+import { useColorScheme } from '@mui/material/styles';
 import { chatgptModels, claudeModels, deepseekModels, tones } from '@/components/data';
 import ChatSidebar from '@/components/chatSidebar';
 import "highlight.js/styles/github.css";
@@ -32,7 +32,6 @@ import { getUserId } from '@/lib/auth';
 import { calculateCost } from '@/lib/modelPricing';
 
 export default function AIAssistant() {
-  const theme = useTheme();
 
   const userId = getUserId();
   
@@ -756,11 +755,11 @@ export default function AIAssistant() {
   }, [handleSend]);
 
   const placeholder = useMemo(() => {
-    if (activeFeature === 'email') return 'Paste your email here...';
+    if (activeFeature === 'email') return 'Paste the email you want to rewrite';
     if (isRagEnabled && uploadedFiles.length > 0) {
-      return 'Ask a question about your documents...';
+      return 'Ask about your documents';
     }
-    return 'Ask me anything...';
+    return 'Ask anything';
   }, [activeFeature, isRagEnabled, uploadedFiles]);
 
   // For changing from light to dark and vice versa
@@ -818,7 +817,7 @@ export default function AIAssistant() {
             bgcolor: "background.default",
           }}
         >
-          <Box sx={{ maxWidth: 1000, width: "100%", mx: "auto", p: 3 }}>
+          <Box sx={{ maxWidth: 768, width: "100%", mx: "auto", px: { xs: 2, sm: 3 }, py: 4 }}>
             {error && (
               <Alert
                 severity="error"
@@ -836,12 +835,16 @@ export default function AIAssistant() {
             
             {/* Temporary Chat Indicator */}
             {isTemporaryChat && (
-              <Alert severity="warning" icon={<FlashOn />} sx={{ mb: 3 }}>
-                <strong>Temporary Chat Mode:</strong> Messages won&apos;t be saved to history
+              <Alert
+                severity="warning"
+                icon={<FlashOn fontSize="small" />}
+                sx={{ mb: 3, borderRadius: "12px", bgcolor: "warning.light", color: "text.primary", alignItems: "center" }}
+              >
+                <strong>Temporary chat.</strong> This conversation won&apos;t be saved to history
               </Alert>
             )}
 
-            {loading && <LinearProgress sx={{ mb: 2 }} />}
+            {loading && <LinearProgress sx={{ mb: 2, borderRadius: 999, height: 3 }} />}
 
             {/* Reasoning Display */}
             {reasoning && <ReasoningBox reasoning={reasoning} />}
@@ -851,7 +854,6 @@ export default function AIAssistant() {
               <WelcomeMessage
                 activeFeature={activeFeature}
                 show={true}
-                mode={mode}
               />
             )}
 
@@ -860,7 +862,6 @@ export default function AIAssistant() {
               <ChatMessages
                 messages={messages}
                 isStreaming={loading}
-                mode={mode}
               />
             )}
 
@@ -869,16 +870,30 @@ export default function AIAssistant() {
         </Box>
 
         {/* Bottom Input Area */}
-        <Box
-          sx={{
-            borderTop: `1px solid ${theme.palette.divider}`,
-            bgcolor: "background.paper",
-            p: 2,
-          }}
-        >
-          <Box sx={{ maxWidth: 1000, mx: "auto" }}>
-            {/* Controls */}
-            <Box sx={{ display: "flex", gap: 2, mb: 2, flexWrap: "wrap" }}>
+        <Box sx={{ bgcolor: "background.default", px: { xs: 2, sm: 3 }, pb: 2.5, pt: 1 }}>
+          <Box sx={{ maxWidth: 768, mx: "auto" }}>
+            {/* RAG Options - Show when RAG is enabled */}
+            {activeFeature === "ai" && isRagEnabled && (
+              <RagControls
+                selectedDocument={selectedDocument}
+                onDocumentChange={setSelectedDocument}
+                keyword={keyword}
+                onKeywordChange={setKeyword}
+                useCached={useCached}
+                onCacheChange={setUseCached}
+                uploadedFiles={uploadedFiles}
+              />
+            )}
+
+            {/* Composer with its controls */}
+            <MessageInput
+              currentInput={currentInput}
+              onInputChange={setCurrentInput}
+              onSend={onSend}
+              loading={loading}
+              isStreaming={isStreaming}
+              placeholder={placeholder}
+            >
               {activeFeature === "ai" ? (
                 <>
                   <ModelSelector
@@ -904,30 +919,7 @@ export default function AIAssistant() {
                   tones={tones}
                 />
               )}
-            </Box>
-
-            {/* RAG Options - Show when RAG is enabled */}
-            {activeFeature === "ai" && isRagEnabled && (
-              <RagControls
-                selectedDocument={selectedDocument}
-                onDocumentChange={setSelectedDocument}
-                keyword={keyword}
-                onKeywordChange={setKeyword}
-                useCached={useCached}
-                onCacheChange={setUseCached}
-                uploadedFiles={uploadedFiles}
-              />
-            )}
-
-            {/* Input Box */}
-            <MessageInput
-              currentInput={currentInput}
-              onInputChange={setCurrentInput}
-              onSend={onSend}
-              loading={loading}
-              isStreaming={isStreaming}
-              placeholder={placeholder}
-            />
+            </MessageInput>
           </Box>
         </Box>
         {/* Documents Dialog */}

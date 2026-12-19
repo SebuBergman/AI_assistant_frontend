@@ -1,7 +1,5 @@
-import { Chip, IconButton, Tooltip } from "@mui/material";
-import {
-  Folder as FolderIcon,
-} from '@mui/icons-material';
+import { Button, Tooltip } from "@mui/material";
+import { FolderOutlined } from "@mui/icons-material";
 
 interface DocumentsButtonProps {
   uploadedFilesCount: number;
@@ -12,32 +10,22 @@ export const DocumentsButton = ({
   uploadedFilesCount,
   onOpenDialog,
 }: DocumentsButtonProps) => {
+  const hasFiles = uploadedFilesCount > 0;
   return (
-    <Tooltip title="Manage uploaded documents">
-      <IconButton
+    <Tooltip title="Upload and manage PDFs">
+      <Button
+        size="small"
         onClick={onOpenDialog}
-        color={uploadedFilesCount > 0 ? "primary" : "default"}
+        startIcon={<FolderOutlined />}
         sx={{
-          border: 1,
-          borderColor: uploadedFilesCount > 0 ? 'primary.main' : 'divider',
+          height: 34,
+          color: hasFiles ? "secondary.main" : "text.secondary",
+          bgcolor: hasFiles ? "secondary.light" : "background.paper",
+          "&:hover": { bgcolor: hasFiles ? "secondary.light" : "action.hover" },
         }}
       >
-        <FolderIcon />
-        {uploadedFilesCount > 0 && (
-          <Chip
-            label={uploadedFilesCount}
-            size="small"
-            color="primary"
-            sx={{
-              position: 'absolute',
-              top: -8,
-              right: -8,
-              height: 20,
-              minWidth: 20,
-            }}
-          />
-        )}
-      </IconButton>
+        {hasFiles ? `${uploadedFilesCount} ${uploadedFilesCount === 1 ? "PDF" : "PDFs"}` : "PDFs"}
+      </Button>
     </Tooltip>
   );
 };
