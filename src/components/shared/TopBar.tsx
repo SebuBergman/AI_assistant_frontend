@@ -9,17 +9,18 @@ import {
   Tooltip,
   Typography,
   Box,
+  Button,
 } from "@mui/material";
 
 import {
   Menu as MenuIcon,
-  Email,
-  Psychology,
-  SettingsSuggest,
-  Storage,
-  FlashOn,
-  Brightness7,
-  Brightness4,
+  AutoFixHigh,
+  ChatBubbleOutline,
+  AutoAwesome,
+  DescriptionOutlined,
+  TimerOutlined,
+  LightMode,
+  DarkMode,
 } from "@mui/icons-material";
 
 interface TopBarProps {
@@ -35,6 +36,50 @@ interface TopBarProps {
   setMode: (m: "light" | "dark" | "system") => void;
 }
 
+/** Pill toggle that shows its state with an icon, a label and a fill, not colour alone. */
+function ToggleChip({
+  active,
+  onClick,
+  icon,
+  label,
+  tooltip,
+  color,
+}: {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+  tooltip: string;
+  color: "secondary" | "warning";
+}) {
+  return (
+    <Tooltip title={tooltip}>
+      <Button
+        size="small"
+        onClick={onClick}
+        startIcon={icon}
+        aria-pressed={active}
+        variant="outlined"
+        sx={{
+          height: 34,
+          minWidth: 0,
+          "& .MuiButton-startIcon": { mr: { xs: 0, md: 1 }, ml: { xs: 0, md: -0.5 } },
+          color: active ? `${color}.main` : "text.secondary",
+          borderColor: active ? `${color}.main` : "divider",
+          bgcolor: active ? `${color}.light` : "transparent",
+          "&:hover": {
+            borderColor: active ? `${color}.main` : "text.secondary",
+            bgcolor: active ? `${color}.light` : "action.hover",
+          },
+        }}
+        aria-label={label}
+      >
+        <Box component="span" sx={{ display: { xs: "none", md: "inline" } }}>{label}</Box>
+      </Button>
+    </Tooltip>
+  );
+}
+
 export default function TopBar({
   activeFeature,
   setActiveFeature,
@@ -47,113 +92,106 @@ export default function TopBar({
   mode,
   setMode,
 }: TopBarProps) {
-  return (
-    <AppBar position="static" color="default" elevation={1}>
-      <Toolbar>
-        {/* Sidebar Toggle */}
-        <IconButton
-          edge="start"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          sx={{ mr: 2 }}
-        >
-          <MenuIcon />
-        </IconButton>
+  const isDark = mode === "dark";
 
-        {/* Logo / Title */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mr: 3 }}>
-          <SettingsSuggest color="primary" />
-          <Typography variant="h6" fontWeight="bold">
+  return (
+    <AppBar
+      position="static"
+      sx={{ bgcolor: "background.default", borderBottom: 1, borderColor: "divider" }}
+    >
+      <Toolbar sx={{ gap: 1.5, minHeight: { xs: 60 } }}>
+        <Tooltip title={sidebarOpen ? "Hide chat history" : "Show chat history"}>
+          <IconButton
+            edge="start"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            aria-label={sidebarOpen ? "Hide chat history" : "Show chat history"}
+          >
+            <MenuIcon />
+          </IconButton>
+        </Tooltip>
+
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mr: 2 }}>
+          <AutoAwesome sx={{ color: "primary.main", fontSize: 22 }} />
+          <Typography
+            variant="subtitle1"
+            sx={{ fontWeight: 700, letterSpacing: "-0.01em", display: { xs: "none", sm: "block" } }}
+          >
             AI Assistant
           </Typography>
         </Box>
 
-        {/* Tabs */}
+        {/* Feature switch: segmented control */}
         <Tabs
-          value={activeFeature === "email" ? 0 : 1}
-          onChange={(_, newValue) =>
-            setActiveFeature(newValue === 0 ? "email" : "ai")
-          }
-          sx={{ flex: 1 }}
+          value={activeFeature}
+          onChange={(_, value: "email" | "ai") => setActiveFeature(value)}
+          sx={{
+            minHeight: 38,
+            p: 0.5,
+            borderRadius: 999,
+            bgcolor: "background.paper",
+            border: 1,
+            borderColor: "divider",
+            "& .MuiTabs-indicator": {
+              height: "100%",
+              borderRadius: 999,
+              bgcolor: "background.default",
+              boxShadow: "0 1px 3px rgba(11, 13, 20, 0.12)",
+              zIndex: 0,
+            },
+            "& .MuiTab-root": {
+              zIndex: 1,
+              minHeight: 30,
+              py: 0.5,
+              px: 2,
+              textTransform: "none",
+              fontWeight: 600,
+              fontSize: "0.875rem",
+              color: "text.secondary",
+              "&.Mui-selected": { color: "text.primary" },
+            },
+          }}
         >
-          <Tab icon={<Email />} iconPosition="start" label="Email Assistant" />
-          <Tab icon={<Psychology />} iconPosition="start" label="AI Chat" />
+          <Tab value="ai" icon={<ChatBubbleOutline sx={{ fontSize: 18 }} />} iconPosition="start" label="AI Chat" />
+          <Tab value="email" icon={<AutoFixHigh sx={{ fontSize: 18 }} />} iconPosition="start" label="Email Rewriter" />
         </Tabs>
 
-        {/* RAG + Temp Chat Toggles (Only in AI Chat mode) */}
+        <Box sx={{ flex: 1 }} />
+
         {activeFeature === "ai" && (
           <>
-            {/* RAG Toggle */}
-            <Tooltip title={isRagEnabled ? "Disable RAG" : "Enable RAG"}>
-              <IconButton
-                onClick={() => setIsRagEnabled(!isRagEnabled)}
-                sx={{
-                  bgcolor: isRagEnabled ? "success.main" : "action.hover",
-                  color: isRagEnabled ? "white" : "text.primary",
-                  "&:hover": {
-                    bgcolor: isRagEnabled
-                      ? "success.dark"
-                      : "action.selected",
-                  },
-                  transition: "all 0.2s",
-                }}
-              >
-                <Storage />
-              </IconButton>
-            </Tooltip>
+            <ToggleChip
+              active={isRagEnabled}
+              onClick={() => setIsRagEnabled(!isRagEnabled)}
+              icon={<DescriptionOutlined />}
+              label="Documents"
+              tooltip={isRagEnabled ? "Stop answering from your documents" : "Answer from your uploaded documents"}
+              color="secondary"
+            />
+            <ToggleChip
+              active={isTemporaryChat}
+              onClick={toggleTemporaryChat}
+              icon={<TimerOutlined />}
+              label="Temporary"
+              tooltip={isTemporaryChat ? "Save this chat to history" : "Don't save this chat to history"}
+              color="warning"
+            />
           </>
         )}
-          <Box>
-            {/* Temporary Chat Toggle */}
-            <Tooltip
-              title={
-                isTemporaryChat
-                  ? "Disable Temporary Chat"
-                  : "Enable Temporary Chat"
-              }
-            >
-              <IconButton
-                onClick={toggleTemporaryChat}
-                sx={{
-                  ml: 1,
-                  bgcolor: isTemporaryChat ? "warning.main" : "action.hover",
-                  color: isTemporaryChat ? "white" : "text.primary",
-                  "&:hover": {
-                    bgcolor: isTemporaryChat
-                      ? "warning.dark"
-                      : "action.selected",
-                  },
-                  transition: "all 0.2s",
-                }}
-              >
-                <FlashOn />
-              </IconButton>
-            </Tooltip>
 
-            {/* Dark Mode Toggle */}
-            <Tooltip
-              title={
-                mode === "light"
-                  ? "Toggle Dark mode"
-                  : "Toggle Light mode"
-              }
-            >
-              <IconButton
-                onClick={() => setMode(mode === "dark" ? "light" : "dark")}
-                sx={{
-                  ml: 1,
-                  bgcolor: mode === "light" ? "#FFB74D" : "#424242",
-                  color: mode === "light" ? "#1A1A1A" : "#FFF",
-                  "&:hover": {
-                    bgcolor: mode === "light" ? "#FFA726" : "#616161",
-                    transform: "scale(1.05)",
-                  },
-                  transition: "all 0.2s",
-                }}
-              >
-                {mode === "dark" ? <Brightness7 /> : <Brightness4 />}
-              </IconButton>
-            </Tooltip>
-          </Box>
+        <Tooltip title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
+          <IconButton
+            onClick={() => setMode(isDark ? "light" : "dark")}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            sx={{
+              ml: 0.5,
+              bgcolor: isDark ? "#424242" : "#F59E0B",
+              color: isDark ? "#FFFFFF" : "#1A1A1A",
+              "&:hover": { bgcolor: isDark ? "#535353" : "#FFB74D" },
+            }}
+          >
+            {isDark ? <LightMode fontSize="small" /> : <DarkMode fontSize="small" />}
+          </IconButton>
+        </Tooltip>
       </Toolbar>
     </AppBar>
   );

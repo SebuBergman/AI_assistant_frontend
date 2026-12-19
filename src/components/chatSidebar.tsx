@@ -305,39 +305,32 @@ export default function ChatSidebar({
         sx={{ p: 2, display: "flex", flexDirection: "column", height: "100%" }}
       >
         <Button
-          variant="outlined"
+          variant="contained"
           startIcon={<AddIcon />}
           fullWidth
           onClick={handleNewChat}
-          sx={{
-            mb: 2,
-            justifyContent: "flex-start",
-            color: "text.primary",
-            borderColor: "divider",
-            "&:hover": {
-              borderColor: "primary.main",
-              bgcolor: "action.hover",
-            },
-          }}
+          sx={{ mb: 3, height: 40 }}
         >
-          New Chat
+          New chat
         </Button>
 
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
         <Typography
-          variant="caption"
+          variant="body2"
+          component="h2"
           sx={{
             px: 1,
             color: "text.secondary",
             fontWeight: 600,
           }}
         >
-          CHAT HISTORY
+          Recent chats
         </Typography>
         <IconButton
           edge="end"
           size="small"
           onClick={(e) => handleHeaderMenuOpen(e)}
+          aria-label="Chat history options"
           sx={{ color: "text.secondary" }}
         >
           <MoreVertIcon fontSize="small" />
@@ -359,7 +352,7 @@ export default function ChatSidebar({
                 color: "text.disabled",
               }}
             >
-              No saved chats yet
+              Your saved chats will show up here
             </Typography>
           ) : (
             <List sx={{ py: 0 }}>
@@ -378,6 +371,7 @@ export default function ChatSidebar({
                           edge="end"
                           size="small"
                           onClick={(e) => handleMenuOpen(e, chat.id)}
+                          aria-label={`Options for ${chat.title}`}
                           sx={{ color: "text.secondary" }}
                         >
                           <MoreVertIcon fontSize="small" />
@@ -401,12 +395,11 @@ export default function ChatSidebar({
                           style={{
                             width: "100%",
                             padding: "8px",
-                            background:
-                              theme.palette.mode === "dark"
-                                ? "rgba(255,255,255,0.1)"
-                                : "rgba(0,0,0,0.05)",
-                            border: `1px solid ${theme.palette.divider}`,
-                            borderRadius: "4px",
+                            background: theme.palette.background.default,
+                            border: `1px solid ${theme.palette.primary.main}`,
+                            borderRadius: "8px",
+                            outline: "none",
+                            font: "inherit",
                             color: theme.palette.text.primary,
                             fontSize: "14px",
                           }}
@@ -417,11 +410,11 @@ export default function ChatSidebar({
                         selected={currentChatId === chat.id}
                         onClick={() => handleChatClick(chat.id)}
                         sx={{
-                          borderRadius: 1,
+                          borderRadius: "8px",
                           "&.Mui-selected": {
-                            bgcolor: "action.selected",
+                            bgcolor: "primary.light",
                             "&:hover": {
-                              bgcolor: "action.hover",
+                              bgcolor: "primary.light",
                             },
                           },
                           "&:hover": {
@@ -505,7 +498,7 @@ export default function ChatSidebar({
         </MenuItem>
         <MenuItem onClick={handleDeleteAllChats} sx={{ color: "error.main" }}>
           <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
-          Delete All
+          Delete all chats
         </MenuItem>
       </Menu>
 
