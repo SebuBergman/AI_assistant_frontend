@@ -44,7 +44,7 @@ const DeleteDialog: React.FC<DeleteDialogProps> = ({
       slotProps={{
         paper: {
           sx: {
-            borderRadius: 2,
+            borderRadius: "12px",
           }
         }
       }}
@@ -76,7 +76,7 @@ const DeleteDialog: React.FC<DeleteDialogProps> = ({
               mt: 2, 
               p: 2, 
               backgroundColor: 'grey.100', 
-              borderRadius: 1,
+              borderRadius: "8px",
               border: '1px solid',
               borderColor: 'grey.300'
             }}

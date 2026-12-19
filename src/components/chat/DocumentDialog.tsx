@@ -180,7 +180,7 @@ export const DocumentsDialog: React.FC<DocumentsDialogProps> = ({
               </Typography>
               <List sx={{ maxHeight: 400, overflow: 'auto' }}>
                 {documents.map((doc) => (
-                  <Box key={doc.file_id} sx={{ mb: 1, border: 1, borderColor: 'divider', borderRadius: 1 }}>
+                  <Box key={doc.file_id} sx={{ mb: 1, border: 1, borderColor: 'divider', borderRadius: '8px' }}>
                     <ListItem
                       secondaryAction={
                         <IconButton
